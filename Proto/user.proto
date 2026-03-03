@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package users;
+
+option go_package = "gRPCend/Proto/user;userpb";
+// если я правильно понимаю, то данный путь прописываем для упрощения компиляции в go файлы
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+// импорт эквивалентен гошному формату
+
+// service служит для определения сервиса - что-то в формате функции если переводить на гошку
+service UserService {
+  // в сервисе даём ему определение, тож самое как функционал в гошных функциях
+  // если X то Y
+  rpc Create(CreateUserRequest) returns (CreateUserResponse);
+  rpc Get(GetUserRequest) returns (GetUserResponse);
+  rpc Update(UpdateUserRequest) returns (google.protobuf.Empty);
+  rpc Delete(DeleteUserRequest) returns (google.protobuf.Empty);
+}
+
+// оставил 0 как user роль, т.к подумал что роль юзера должна выдаватся по умолчанию
+enum Roles {
+  ROLE_USER = 0;
+  ROLE_ADMIN = 1;
+}
+// enum если прям грубо - как var для гошки
+
+// через message определяем структуры что хотим сделать, почти эквивалент struct
+// тут начал 1 потому что 0 будет как неопределенные данные
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+  string password_confirm = 4;
+  Roles role = 5;
+}
+
+message CreateUserResponse {
+  int64 user_ID = 1;
+}
+
+message GetUserRequest {
+  int64 user_ID = 1;
+}
+
+message GetUserResponse {
+  int64 user_ID = 1;
+  string name = 2;
+  string email = 3;
+  Roles role = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message UpdateUserRequest{
+  int64 user_ID = 1;
+  // как я понял - этот врапер позволяет понять передали ли пустую строку, или полноценную
+  google.protobuf.StringValue name = 2;
+  google.protobuf.StringValue email = 3;
+}
+
+// я так понял что раз empty - то мы ничего не возвращаем, а значит и струтура никакая не нужна
+// updated. не нужна обозначенная структура - мы всё равно обозначаем что ничего не возвращаем через service
+
+message DeleteUserRequest {
+  int64 user_ID = 1;
+}
+
+
